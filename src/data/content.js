@@ -15,7 +15,7 @@ export const SCHEDULE = [
 
 // Photoshoot carousel: put 5-6 images in /public/photos/ and list them here.
 // Any that fail to load are skipped automatically.
-export const PHOTOS = ["/photos/1.jpeg", "/photos/2.jpeg"];
+export const PHOTOS = ["/photos/1.jpeg", "/photos/2.jpeg", "/photos/3.jpeg"];
 export const SLIDE_MS = 5000; // how long each photo stays on screen
 
 export const GALLERY_INTRO =
