@@ -16,7 +16,8 @@ export default function FindPass({ onFound }) {
     try {
       const g = await findByPhone(q);
       setErr("");
-      onFound(g);
+            // the phone is only used to remember the pass on this device
+      onFound({ ...g, phone: q.trim() });
     } catch (e) {
       setErr(e.status === 404 ? "We couldn't find a response with that phone number. Check it and try again, or RSVP." : e.message);
     } finally {

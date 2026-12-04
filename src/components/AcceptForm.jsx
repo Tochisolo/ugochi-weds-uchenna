@@ -3,20 +3,31 @@ import FindPass from "./FindPass";
 import { saveGuest } from "../lib/api";
 import { body, btn, choice, field } from "../lib/styles";
 
+const MAX_GUEST = 25;
+// One guest only: rejects lists like "Ada, Obi", "Ada & Obi" or "Ada and Obi".
+const MULTIPLE = /[,;&+/\\\n\r]|\band\b/i;
+
 export default function AcceptForm({ onDone, onFound }) {
-  const [f, setF] = useState({ name: "", phone: "", bringing: "" });
+  const [f, setF] = useState({ name: "", phone: "", bringing: "", guest: "" });
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const set = (k, v) => setF((s) => ({ ...s, [k]: v }));
 
   const submit = async (e) => {
     e.preventDefault();
+    const guest = f.bringing === "yes" ? f.guest.trim() : "";
     if (!f.name.trim() || f.phone.replace(/\D/g, "").length < 10) return setErr("Please enter your full name and a valid phone number.");
     if (!f.bringing) return setErr("Please tell us whether you'll be bringing a guest.");
+    if (f.bringing === "yes") {
+      if (guest.length < 2) return setErr("Please enter your guest's name.");
+      if (MULTIPLE.test(guest)) return setErr("Please enter one guest only: no commas, \u201cand\u201d or \u201c&\u201d.");
+    }
     setErr("");
     setBusy(true);
     try {
-      onDone(await saveGuest({ name: f.name.trim(), phone: f.phone.trim(), attending: "yes", partner: f.bringing === "yes" }));
+      const g = await saveGuest({ name: f.name.trim(), phone: f.phone.trim(), attending: "yes", guestName: guest });
+      // the phone is only used to remember the pass on this device
+      onDone({ ...g, phone: f.phone.trim() });
     } catch (e2) { setErr(e2.message); setBusy(false); }
   };
 
@@ -37,9 +48,12 @@ export default function AcceptForm({ onDone, onFound }) {
 
       {f.bringing === "yes" && (
         <div className="rounded-2xl border border-[#8a6d2f]/30 bg-white/60 p-4">
-          <select className={field} aria-label="Number of guests" defaultValue="couple">
-            <option value="couple">My partner and I</option>
-          </select>
+          <input className={field} aria-label="Name of guest" placeholder="Name of guest" maxLength={MAX_GUEST} autoComplete="off"
+            value={f.guest} onChange={(e) => set("guest", e.target.value.slice(0, MAX_GUEST))} />
+          <div className="mt-2 flex justify-between text-xs text-[#4A4458]/60">
+            <span>One guest only, one name.</span>
+            <span>{f.guest.length}/{MAX_GUEST}</span>
+          </div>
         </div>
       )}
 

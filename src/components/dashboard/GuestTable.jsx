@@ -8,7 +8,7 @@ const clock = (d) => new Date(d).toLocaleTimeString([], { hour: "2-digit", minut
 export default function GuestTable({ guests, adminKey, onRefresh }) {
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState("");
-  const rows = guests.filter((g) => [g.id, g.name, g.phone].join(" ").toLowerCase().includes(q.trim().toLowerCase()));
+  const rows = guests.filter((g) => [g.id, g.name, g.guestName, g.phone].join(" ").toLowerCase().includes(q.trim().toLowerCase()));
 
   // Manual fallback: mark someone in (or undo a mistake) without scanning.
   const toggle = async (g) => {
@@ -22,7 +22,7 @@ export default function GuestTable({ guests, adminKey, onRefresh }) {
     <section className={body}>
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <h2 className={`${display} text-3xl`}>Guest list</h2>
-        <input className={`${field} max-w-xs`} aria-label="Search guests" placeholder="Search name, phone or pass ID"
+        <input className={`${field} max-w-xs`} aria-label="Search guests" placeholder="Search name, guest, phone or pass ID"
           value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
       <div className="overflow-x-auto rounded-2xl border border-[#8a6d2f]/25 bg-white">
@@ -36,7 +36,7 @@ export default function GuestTable({ guests, adminKey, onRefresh }) {
                 <td className="px-4 py-3 font-semibold tracking-widest">{g.id}</td>
                 <td className="px-4 py-3">
                   <p className="font-semibold">{g.name}</p>
-                  {g.partner && <p className="text-xs text-[#4A4458]/70">+ partner</p>}
+                  {g.guestName && <p className="mt-0.5 text-sm text-[#4A4458]/80">Guest: {g.guestName}</p>}
                 </td>
                 <td className="px-4 py-3">{g.phone}</td>
                 <td className="px-4 py-3">{g.seats}</td>

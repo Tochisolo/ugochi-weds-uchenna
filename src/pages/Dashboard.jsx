@@ -38,18 +38,18 @@ export default function Dashboard() {
 
   useEffect(() => {
     if (!key) return;
-    load();
+    const initialLoad = setTimeout(load, 0);
     const t = setInterval(load, POLL_MS);
-    return () => clearInterval(t);
+    return () => { clearTimeout(initialLoad); clearInterval(t); };
   }, [key, load]);
 
   const attending = guests.filter((g) => g.attending === "yes");
   const declined = guests.filter((g) => g.attending === "no");
 
   const exportCsv = () => {
-    const rows = [["Pass ID", "Name", "Phone", "Seats", "Checked in", "Checked in at", "Received"],
-      ...attending.map((g) => [g.id, g.name, g.phone, g.seats, g.checkedIn ? "Yes" : "No",
-        g.checkedInAt ? new Date(g.checkedInAt).toLocaleString() : "", new Date(g.createdAt).toLocaleString()])];
+    const rows = [["Pass ID", "Name", "Guest", "Phone", "Seats", "Checked in", "Checked in at", "Received"],
+  ...attending.map((g) => [g.id, g.name, g.guestName, g.phone, g.seats, g.checkedIn ? "Yes" : "No",
+    g.checkedInAt ? new Date(g.checkedInAt).toLocaleString() : "", new Date(g.createdAt).toLocaleString()])];
     // A leading ' stops spreadsheet apps from treating guest-typed text as a formula.
     const cell = (c) => { const s = String(c ?? ""); return `"${(/^[=+\-@]/.test(s) ? "'" + s : s).replace(/"/g, '""')}"`; };
     const a = document.createElement("a");

@@ -35,6 +35,7 @@ function Result({ r }) {
       {r.guest ? (
         <>
           <p className="mt-1 text-lg font-semibold">{r.guest.name}</p>
+{r.guest.guestName && <p className="text-sm">Guest: {r.guest.guestName}</p>}
           <p className="text-sm">{r.guest.seats} seat{r.guest.seats > 1 ? "s" : ""} · {r.guest.id}</p>
           {r.status === "already" && r.guest.checkedInAt && <p className="mt-1 text-sm">First checked in at {clock(r.guest.checkedInAt)}</p>}
         </>
